@@ -85,4 +85,22 @@ public class PostService
         await context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<List<LatestPostsDto>> GetLatestPostsDtosAsync()
+    {
+        var allPosts = await context.Posts.ToListAsync();
+
+        for(int i=0; i<allPosts.Count -1; i++)
+        {
+            for (int j = i + 1; j<allPosts.Count; j++)
+            {
+                if(allPosts[i].Createdat < allPosts[j].Createdat)
+                {
+                    var temp = allPosts[i];
+                    allPosts[i] = allPosts[j];
+                    allPosts[j] = temp;
+                }
+            }
+        }
+    }
 }
