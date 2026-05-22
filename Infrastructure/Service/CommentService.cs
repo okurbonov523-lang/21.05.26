@@ -86,7 +86,7 @@ public class CommentService
         return true;
     }
 
-   
+
     public async Task<List<CommentDto>> GetCommentsByPostIdAsync(int postId)
     {
         return await context.Comments
@@ -102,5 +102,66 @@ public class CommentService
                 CreatedAt = c.CreatedAt
             })
             .ToListAsync();
+    }
+
+    public async Task<List<RecentCommentDto>> GetRecentCommentsAsync()
+    {
+        var allComments = await context.Comments
+            .Include(c => c.User)
+            .ToListAsync();
+
+        var result = allComments
+            .OrderByDescending(c => c.CreatedAt)
+            .Take(5)
+            .Select(c => new RecentCommentDto
+            {
+                Text = c.Text,
+                Username = c.User.UserName,
+                CreatedAt = c.CreatedAt
+            })
+            .ToList();
+
+        return result;
+    }
+
+    public async Task<List<PostRecentCommentsDto>> GetRecentCommentsByPostIdAsync(int postId)
+    {
+        var allComments = await context.Comments
+            .Include(c => c.User)
+            .ToListAsync();
+
+        var result = allComments
+            .Where(c => c.PostId == postId)
+            .OrderByDescending(c => c.CreatedAt)
+            .Take(5)
+            .Select(c => new PostRecentCommentsDto
+            {
+                Text = c.Text,
+                Username = c.User.UserName,
+                CreatedAt = c.CreatedAt
+            })
+            .ToList();
+
+        return result;
+    }
+
+    public async Task<List<LongTextCommentDto>> GetLongTextCommentsAsync()
+    {
+        var allComments = await context.Comments
+            .Include(c => c.User)
+            .ToListAsync();
+
+        var result = allComments
+            .Where(c => c.Text.Length > 200)
+            .Select(c => new LongTextCommentDto
+            {
+                Text = c.Text,
+                Username = c.User.UserName,
+                TextLength = c.Text.Length
+            })
+            .OrderByDescending(c => c.TextLength)
+            .ToList();
+
+        return result;
     }
 }

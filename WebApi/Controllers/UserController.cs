@@ -45,4 +45,29 @@ public class UserController
         return await userService.DeleteAsync(id);
     }
 
+    [HttpGet("new-registrations")]
+    public async Task<List<NewRegistrationDto>> GetNewRegistrations()
+    {
+        return await userService.GetNewRegistrationsAsync();
+    }
+
+    [HttpGet("active-posters")]
+    public async Task<List<ActivePosterDto>> GetActivePosters()
+    {
+        return await userService.GetActivePostersAsync();
+    }
+
+    [HttpGet("recently-active")]
+    public async Task<List<RecentlyActiveUserDto>> GetRecentlyActiveUsers()
+    {
+        return await userService.GetRecentlyActiveUsersAsync();
+    }
+
+
+    [HttpGet("high-interaction")]
+    public async Task<List<HighUserDto>> GetHighInteractionUsers()
+    {
+        return await userService.GetHighInteractionUsersAsync();
+    }
+
 }

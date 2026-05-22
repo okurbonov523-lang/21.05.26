@@ -50,4 +50,22 @@ public class CommentController
     {
         return await commentService.DeleteAsync(id);
     }
+
+    [HttpGet("recent")]
+    public async Task<List<RecentCommentDto>> GetRecentComments()
+    {
+        return await commentService.GetRecentCommentsAsync();
+    }
+
+    [HttpGet("by-post-id/{postId:int}")]
+    public async Task<List<PostRecentCommentsDto>> GetRecentCommentsByPostId(int postId)
+    {
+        return await commentService.GetRecentCommentsByPostIdAsync(postId);
+    }
+
+    [HttpGet("long-text")]
+    public async Task<List<LongTextCommentDto>> GetLongTextComments()
+    {
+        return await commentService.GetLongTextCommentsAsync();
+    }
 }

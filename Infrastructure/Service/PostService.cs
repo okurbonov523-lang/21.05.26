@@ -85,22 +85,65 @@ public class PostService
         await context.SaveChangesAsync();
         return true;
     }
-
-    public async Task<List<LatestPostsDto>> GetLatestPostsDtosAsync()
+    public async Task<List<LatestPostDto>> GetLatestPostsAsync()
     {
-        var allPosts = await context.Posts.ToListAsync();
+        var allPosts = await context.Posts
+            .Include(p => p.User)
+            .ToListAsync();
 
-        for(int i=0; i<allPosts.Count -1; i++)
-        {
-            for (int j = i + 1; j<allPosts.Count; j++)
+        var result = allPosts
+            .OrderByDescending(p => p.Createdat)
+            .Take(5)
+            .Select(p => new LatestPostDto
             {
-                if(allPosts[i].Createdat < allPosts[j].Createdat)
-                {
-                    var temp = allPosts[i];
-                    allPosts[i] = allPosts[j];
-                    allPosts[j] = temp;
-                }
-            }
-        }
+                Content = p.Content,
+                Username = p.User.UserName,
+                CreatedAt = p.Createdat
+            })
+            .ToList();
+
+        return result;
+    }
+
+    public async Task<List<UserRecentPostDto>> GetUserRecentPostsAsync(int userId)
+    {
+        var allPosts = await context.Posts
+            .Include(p => p.User)
+            .ToListAsync();
+
+        var result = allPosts
+            .Where(p => p.UserId == userId)
+            .OrderByDescending(p => p.Createdat)
+            .Take(5)
+            .Select(p => new UserRecentPostDto
+            {
+                Content = p.Content,
+                CreatedAt = p.Createdat,
+                Username = p.User.UserName
+            })
+            .ToList();
+
+        return result;
+    }
+
+    public async Task<List<HighCommentPostDto>> GetHighCommentPostsAsync()
+    {
+        var allPosts = await context.Posts
+            .Include(p => p.User)
+            .Include(p => p.Comments)
+            .ToListAsync();
+
+        var result = allPosts
+            .Where(p => p.Comments.Count > 10)
+            .Select(p => new HighCommentPostDto
+            {
+                Content = p.Content,
+                Username = p.User.UserName,
+                CommentCount = p.Comments.Count
+            })
+            .OrderByDescending(p => p.CommentCount)
+            .ToList();
+
+        return result;
     }
 }

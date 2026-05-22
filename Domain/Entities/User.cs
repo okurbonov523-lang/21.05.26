@@ -18,5 +18,7 @@ public class User
     [StringLength(200)]
     public string? Bio { get; set; }
 
+    public DateTime JoinDate { get; set; }
+
     public ICollection<Post> Posts { get; set; } = new List<Post>();
 }

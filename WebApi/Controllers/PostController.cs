@@ -44,4 +44,22 @@ public class PostController
     {
         return await postService.DeleteAsync(id);
     }
+
+    [HttpGet("latest-posts")]
+    public async Task<List<LatestPostDto>> GetLatestPosts()
+    {
+        return await postService.GetLatestPostsAsync();
+    }
+
+    [HttpGet("user-recent/{userId:int}")]
+    public async Task<List<UserRecentPostDto>> GetUserRecentPosts(int userId)
+    {
+        return await postService.GetUserRecentPostsAsync(userId);
+    }
+
+    [HttpGet("high-comment")]
+    public async Task<List<HighCommentPostDto>> GetHighCommentPosts()
+    {
+        return await postService.GetHighCommentPostsAsync();
+    }
 }
